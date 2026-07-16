@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>중3 수학 삼각비 스피드 퀴즈</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- MathJax Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <!-- MathJax Library -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+        }
+        
+        /* 커스텀 스크롤바 (결과창용) */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        /* 애니메이션 */
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .timer-bar {
+            transition: width 0.1s linear, background-color 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-purple-50 to-blue-100 min-h-screen flex items-center justify-center p-4 text-slate-800">
+
+    <!-- 메인 컨테이너 -->
+    <div class="bg-white rounded-3xl shadow-xl w-full max-w-xl overflow-hidden border border-white/50 backdrop-blur-sm relative">
+        
+        <!-- 시작 화면 -->
+        <div id="start-screen" class="p-8 text-center fade-in">
+            <div class="mb-6 flex justify-center">
+                <div class="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center text-4xl shadow-inner">
+                    📐
+                </div>
+            </div>
+            <h1 class="text-3xl font-bold mb-4 text-indigo-900 tracking-tight">삼각비 스피드 퀴즈</h1>
+            <p class="text-slate-600 mb-8 leading-relaxed">
+                중학교 3학년 핵심 수학!<br>
+                총 10문제의 삼각비 문제를 빠르고 정확하게 풀어보세요.<br>
+                <span class="text-red-500 font-semibold mt-2 block">문제당 제한 시간: 10초</span>
+            </p>
+            <button id="start-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-8 rounded-xl shadow-lg shadow-indigo-200 transition transform hover:-translate-y-1 active:translate-y-0 text-lg">
+                퀴즈 시작하기
+            </button>
+        </div>
+
+        <!-- 퀴즈 화면 -->
+        <div id="quiz-screen" class="hidden flex-col h-full fade-in">
+            <!-- 헤더: 타이머 & 진행도 -->
+            <div class="p-6 pb-0">
+                <div class="flex justify-between items-center mb-4">
+                    <span id="question-progress" class="text-sm font-bold text-indigo-500 bg-indigo-50 px-3 py-1 rounded-full">Question 1/10</span>
+                    <span id="score-display" class="text-sm font-bold text-slate-500">Score: 0</span>
+                </div>
+                <!-- 타이머 바 -->
+                <div class="h-3 w-full bg-slate-100 rounded-full overflow-hidden">
+                    <div id="timer-bar-fill" class="h-full bg-green-500 timer-bar w-full"></div>
+                </div>
+            </div>
+
+            <!-- 문제 영역 -->
+            <div class="p-6">
+                <h2 id="question-text" class="text-xl font-bold text-slate-800 mb-8 leading-relaxed min-h-[80px]">
+                    <!-- 문제 텍스트 -->
+                </h2>
+                
+                <!-- 선택지 -->
+                <div id="options-container" class="space-y-3">
+                    <!-- 선택지 버튼들이 JS로 생성됨 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 결과 화면 -->
+        <div id="result-screen" class="hidden p-8 flex-col items-center text-center fade-in max-h-[90vh] overflow-y-auto">
+            <div id="result-icon" class="text-6xl mb-4">🏆</div>
+            <h2 class="text-3xl font-bold mb-2 text-slate-800">퀴즈 완료!</h2>
+            <p id="final-score" class="text-lg text-slate-600 mb-6">당신의 점수는 <span class="font-bold text-indigo-600 text-2xl">0점</span> 입니다.</p>
+            
+            <!-- 오답 노트 영역 -->
+            <div class="w-full text-left mb-8">
+                <h3 class="font-bold text-slate-700 mb-4 border-b pb-2">결과 요약</h3>
+                <div id="result-summary" class="space-y-4 text-sm">
+                    <!-- 결과 목록 -->
+                </div>
+            </div>
+
+            <button id="retry-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-8 rounded-xl shadow-lg transition transform hover:-translate-y-1 text-lg">
+                다시 도전하기
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // 퀴즈 데이터 (수식은 MathJax 형태인 $...$ 로 감싸고, JS 문자열 이스케이프 처리를 위해 역슬래시 두 개 사용)
+        const quizData = [
+            {
+                question: "직각삼각형에서 $\\angle A$가 예각일 때, $\\angle A$의 빗변의 길이에 대한 높이의 비율을 무엇이라고 하나요?",
+                options: ["$\\sin A$", "$\\cos A$", "$\\tan A$", "$\\cot A$"],
+                answer: 0
+            },
+            {
+                question: "직각삼각형에서 빗변의 길이가 $c$, 밑변의 길이가 $a$, 높이가 $b$일 때, $\\tan A$를 구하는 식은 무엇인가요?",
+                options: ["$\\frac{b}{a}$", "$\\frac{a}{c}$", "$\\frac{b}{c}$", "$\\frac{a}{b}$"],
+                answer: 0
+            },
+            {
+                question: "$\\sin 30^\\circ$의 값은 얼마인가요?",
+                options: ["$\\frac{1}{2}$", "$\\frac{\\sqrt{2}}{2}$", "$\\frac{\\sqrt{3}}{2}$", "$1$"],
+                answer: 0
+            },
+            {
+                question: "$\\tan 45^\\circ$의 값은 얼마인가요?",
+                options: ["$\\frac{\\sqrt{3}}{3}$", "$1$", "$\\sqrt{3}$", "$0$"],
+                answer: 1
+            },
+            {
+                question: "$\\cos 60^\\circ$와 같은 값을 가지는 삼각비는 무엇인가요?",
+                options: ["$\\sin 60^\\circ$", "$\\cos 30^\\circ$", "$\\sin 30^\\circ$", "$\\tan 30^\\circ$"],
+                answer: 2
+            },
+            {
+                question: "$\\angle A$의 크기가 $0^\\circ$에서 $90^\\circ$로 커질 때, $\\cos A$의 값은 어떻게 변하나요?",
+                options: ["$0$에서 $1$로 증가한다.", "$1$에서 $0$으로 감소한다.", "항상 $1$이다.", "항상 $0$이다."],
+                answer: 1
+            },
+            {
+                question: "$\\sin 0^\\circ + \\cos 0^\\circ$의 값은 얼마인가요?",
+                options: ["$0$", "$\\frac{1}{2}$", "$2$", "$1$"],
+                answer: 3
+            },
+            {
+                question: "다음 중 삼각비의 값이 가장 큰 것은 무엇인가요?",
+                options: ["$\\sin 90^\\circ$", "$\\cos 0^\\circ$", "$\\sin 30^\\circ$", "$\\tan 60^\\circ$"],
+                answer: 3
+            },
+            {
+                question: "직각삼각형 ABC에서 $\\angle C = 90^\\circ$, $\\overline{AB} = 10$, $\\sin A = \\frac{3}{5}$일 때, $\\overline{BC}$의 길이는 얼마인가요?",
+                options: ["$4$", "$5$", "$6$", "$8$"],
+                answer: 2
+            },
+            {
+                question: "$\\tan A = \\frac{\\sin A}{\\cos A}$가 성립함을 증명할 때, 직각삼각형의 변의 길이를 이용한 식(빗변 $c$, 밑변 $a$, 높이 $b$)으로 옳게 나타낸 것은 무엇인가요?",
+                options: ["$\\frac{b}{a} = \\frac{\\frac{b}{c}}{\\frac{a}{c}}$", "$\\frac{a}{b} = \\frac{\\frac{a}{c}}{\\frac{b}{c}}$", "$\\frac{b}{c} = \\frac{\\frac{b}{a}}{\\frac{c}{a}}$", "$\\frac{a}{c} = \\frac{\\frac{a}{b}}{\\frac{c}{b}}$"],
+                answer: 0
+            }
+        ];
+
+        // 상태 변수
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timeLeft = 10000; // 10초 (ms)
+        const timeLimit = 10000;
+        let timerInterval;
+        let userAnswers = []; // { isCorrect: boolean, selected: number }
+
+        // DOM 요소
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const questionProgress = document.getElementById('question-progress');
+        const scoreDisplay = document.getElementById('score-display');
+        const timerBarFill = document.getElementById('timer-bar-fill');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        
+        const finalScoreText = document.getElementById('final-score');
+        const resultSummary = document.getElementById('result-summary');
+        const resultIcon = document.getElementById('result-icon');
+
+        
+        // 이벤트 리스너
+        document.getElementById('start-btn').addEventListener('click', startQuiz);
+        document.getElementById('retry-btn').addEventListener('click', resetQuiz);
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            quizScreen.classList.add('flex');
+            
+            // 셔플된 선택지를 위한 처리 등 원한다면 추가 가능 (여기선 고정)
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // UI 업데이트
+            questionProgress.innerText = `Question ${currentQuestionIndex + 1}/${quizData.length}`;
+            scoreDisplay.innerText = `Score: ${score * 10}`;
+            
+            // 문제 렌더링
+            questionText.innerHTML = currentQuestion.question;
+            
+            // 선택지 렌더링
+            optionsContainer.innerHTML = '';
+            currentQuestion.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                // 스타일링
+                btn.className = 'w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50 transition-all duration-200 text-lg flex items-center group';
+                btn.innerHTML = `<span class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center mr-4 text-slate-500 font-bold group-hover:bg-indigo-200 group-hover:text-indigo-700 transition-colors">${index + 1}</span> <span>${option}</span>`;
+                btn.onclick = () => selectOption(index);
+                optionsContainer.appendChild(btn);
+            });
+
+            // 수식 렌더링 요청
+            if (window.MathJax) {
+                MathJax.typesetPromise([questionText, optionsContainer]).catch((err) => console.error(err.message));
+            }
+
+            // 타이머 초기화 및 시작
+            startTimer();
+        }
+
+        
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = timeLimit;
+            updateTimerUI();
+
+            timerInterval = setInterval(() => {
+                timeLeft -= 50; // 50ms마다 업데이트
+                updateTimerUI();
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeOut();
+                }
+            }, 50);
+        }
+
+        function updateTimerUI() {
+            const percentage = (timeLeft / timeLimit) * 100;
+            timerBarFill.style.width = `${percentage}%`;
+            
+            // 색상 변경 로직
+            if (percentage > 50) {
+                timerBarFill.className = 'h-full timer-bar w-full bg-green-400';
+            } else if (percentage > 20) {
+                timerBarFill.className = 'h-full timer-bar w-full bg-yellow-400';
+            } else {
+                timerBarFill.className = 'h-full timer-bar w-full bg-red-500';
+            }
+        }
+
+        function selectOption(selectedIndex) {
+            clearInterval(timerInterval);
+            
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedIndex === currentQuestion.answer;
+            
+            userAnswers.push({
+                isCorrect: isCorrect,
+                selected: selectedIndex,
+                timeUp: false
+            });
+
+            if (isCorrect) {
+                score++;
+            }
+
+            showFeedback(selectedIndex, currentQuestion.answer);
+        }
+
+        function handleTimeOut() {
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            userAnswers.push({
+                isCorrect: false,
+                selected: -1, // 선택 안 함
+                timeUp: true
+            });
+
+            showFeedback(-1, currentQuestion.answer);
+        }
+
+        function showFeedback(selectedIndex, correctIndex) {
+            const buttons = optionsContainer.querySelectorAll('button');
+            
+            // 모든 버튼 비활성화
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add('opacity-70', 'cursor-not-allowed');
+                btn.classList.remove('hover:border-indigo-400', 'hover:bg-indigo-50');
+            });
+
+            // 정답 표시 (초록색)
+            if(buttons[correctIndex]) {
+                buttons[correctIndex].classList.remove('border-slate-200', 'bg-white');
+                buttons[correctIndex].classList.add('border-green-500', 'bg-green-50', 'opacity-100');
+            }
+
+            // 오답 선택 시 표시 (빨간색)
+            if (selectedIndex !== -1 && selectedIndex !== correctIndex) {
+                buttons[selectedIndex].classList.remove('border-slate-200', 'bg-white');
+                buttons[selectedIndex].classList.add('border-red-500', 'bg-red-50', 'opacity-100');
+            }
+
+            // 잠시 대기 후 다음 문제로
+            setTimeout(nextQuestion, 1200);
+        }
+
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                endQuiz();
+            }
+        }
+
+        function endQuiz() {
+            quizScreen.classList.remove('flex');
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            resultScreen.classList.add('flex');
+
+            const totalScore = score * 10;
+            finalScoreText.innerHTML = `당신의 점수는 <span class="font-bold text-indigo-600 text-3xl">${totalScore}점</span> / 100점 입니다.`;
+
+            // 아이콘 변경
+            if (totalScore === 100) resultIcon.innerText = "🌟";
+            else if (totalScore >= 70) resultIcon.innerText = "👏";
+            else resultIcon.innerText = "📚";
+
+            // 결과 요약 생성
+            resultSummary.innerHTML = '';
+            quizData.forEach((q, index) => {
+                const answerLog = userAnswers[index];
+                const item = document.createElement('div');
+                item.className = `p-4 rounded-lg border ${answerLog.isCorrect ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`;
+                
+                let answerText = answerLog.timeUp 
+                    ? `<span class="text-red-500 font-bold">시간 초과</span>` 
+                    : (answerLog.isCorrect 
+                        ? `<span class="text-green-600 font-bold">정답</span>` 
+                        : `<span class="text-red-600 font-bold">오답</span>`);
+
+                item.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="font-bold text-slate-700">Q${index + 1}.</span>
+                        ${answerText}
+                    </div>
+                    <div class="text-slate-600 mb-2">${q.question}</div>
+                    <div class="text-xs">
+                        <div class="text-green-700">정답: ${q.options[q.answer]}</div>
+                        ${!answerLog.isCorrect && !answerLog.timeUp ? `<div class="text-red-700 mt-1">내가 고른 답: ${q.options[answerLog.selected]}</div>` : ''}
+                    </div>
+                `;
+                resultSummary.appendChild(item);
+            });
+
+            // 수식 렌더링
+            if (window.MathJax) {
+                MathJax.typesetPromise([resultSummary]).catch((err) => console.error(err.message));
+            }
+        }
+
+        function resetQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            
+            resultScreen.classList.remove('flex');
+            resultScreen.classList.add('hidden');
+            
+            startQuiz();
+        }
+    </script>
+</body>
+</html>
